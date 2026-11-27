@@ -1,0 +1,110 @@
+caminho        N=2^10 n=     512 m=     511 k==f:True A1=     0.25ms A2=     0.30ms A3=     0.34ms
+caminho        N=2^11 n=    1024 m=    1023 k==f:True A1=     0.50ms A2=     0.62ms A3=     0.66ms
+caminho        N=2^12 n=    2048 m=    2047 k==f:True A1=     0.97ms A2=     1.13ms A3=     1.28ms
+caminho        N=2^13 n=    4096 m=    4095 k==f:True A1=     2.04ms A2=     2.80ms A3=     2.98ms
+caminho        N=2^14 n=    8192 m=    8191 k==f:True A1=     5.53ms A2=     5.88ms A3=     8.01ms
+caminho        N=2^15 n=   16384 m=   16383 k==f:True A1=     9.85ms A2=    11.19ms A3=    12.54ms
+caminho        N=2^16 n=   32768 m=   32767 k==f:True A1=    22.37ms A2=    27.04ms A3=    31.73ms
+caminho        N=2^17 n=   65536 m=   65535 k==f:True A1=    51.37ms A2=    68.61ms A3=    81.82ms
+caminho        N=2^18 n=  131072 m=  131071 k==f:True A1=   135.07ms A2=   179.51ms A3=   229.83ms
+caminho        N=2^19 n=  262144 m=  262143 k==f:True A1=   355.52ms A2=   482.45ms A3=   647.51ms
+caminho        N=2^20 n=  524288 m=  524287 k==f:True A1=   812.57ms A2=  1118.36ms A3=  1463.23ms
+caminho        N=2^21 n= 1048576 m= 1048575 k==f:True A1=  1738.76ms A2=  2432.56ms A3=  3154.64ms
+ciclo          N=2^10 n=     512 m=     512 k==f:True A1=     0.23ms A2=     0.30ms A3=     0.34ms
+ciclo          N=2^11 n=    1024 m=    1024 k==f:True A1=     0.46ms A2=     0.57ms A3=     0.66ms
+ciclo          N=2^12 n=    2048 m=    2048 k==f:True A1=     0.96ms A2=     1.19ms A3=     1.32ms
+ciclo          N=2^13 n=    4096 m=    4096 k==f:True A1=     2.02ms A2=     2.31ms A3=     2.61ms
+ciclo          N=2^14 n=    8192 m=    8192 k==f:True A1=     4.33ms A2=     4.77ms A3=     5.75ms
+ciclo          N=2^15 n=   16384 m=   16384 k==f:True A1=     9.49ms A2=    10.65ms A3=    13.02ms
+ciclo          N=2^16 n=   32768 m=   32768 k==f:True A1=    21.77ms A2=    25.38ms A3=    31.72ms
+ciclo          N=2^17 n=   65536 m=   65536 k==f:True A1=    50.52ms A2=    59.26ms A3=    76.62ms
+ciclo          N=2^18 n=  131072 m=  131072 k==f:True A1=   128.29ms A2=   172.74ms A3=   229.02ms
+ciclo          N=2^19 n=  262144 m=  262144 k==f:True A1=   301.19ms A2=   486.53ms A3=   588.01ms
+ciclo          N=2^20 n=  524288 m=  524288 k==f:True A1=   782.57ms A2=  1091.83ms A3=  1567.97ms
+ciclo          N=2^21 n= 1048576 m= 1048576 k==f:True A1=  1737.60ms A2=  2392.32ms A3=  3648.97ms
+arvore+k       N=2^10 n=     482 m=     541 k==f:True A1=     0.22ms A2=     0.33ms A3=     0.41ms
+arvore+k       N=2^11 n=     964 m=    1083 k==f:True A1=     0.46ms A2=     0.65ms A3=     0.76ms
+arvore+k       N=2^12 n=    1928 m=    2168 k==f:True A1=     0.89ms A2=     1.25ms A3=     1.45ms
+arvore+k       N=2^13 n=    3856 m=    4337 k==f:True A1=     1.73ms A2=     2.49ms A3=     2.90ms
+arvore+k       N=2^14 n=    7711 m=    8673 k==f:True A1=     3.60ms A2=     5.05ms A3=     5.97ms
+arvore+k       N=2^15 n=   15421 m=   17347 k==f:True A1=    11.66ms A2=    14.33ms A3=    16.17ms
+arvore+k       N=2^16 n=   30841 m=   34695 k==f:True A1=    18.54ms A2=    26.57ms A3=    34.11ms
+arvore+k       N=2^17 n=   61681 m=   69390 k==f:True A1=    49.73ms A2=    71.73ms A3=    93.51ms
+arvore+k       N=2^18 n=  123362 m=  138781 k==f:True A1=   134.10ms A2=   189.90ms A3=   271.27ms
+arvore+k       N=2^19 n=  246724 m=  277563 k==f:True A1=   314.77ms A2=   452.66ms A3=   674.35ms
+arvore+k       N=2^20 n=  493448 m=  555128 k==f:True A1=   716.60ms A2=   949.36ms A3=  1575.76ms
+arvore+k       N=2^21 n=  986896 m= 1110257 k==f:True A1=  1481.92ms A2=  1997.04ms A3=  3383.37ms
+cadeia_ciclos  N=2^10 n=     480 m=     539 k==f:True A1=     0.29ms A2=     0.37ms A3=     0.44ms
+cadeia_ciclos  N=2^11 n=     968 m=    1088 k==f:True A1=     0.46ms A2=     0.62ms A3=     0.75ms
+cadeia_ciclos  N=2^12 n=    1928 m=    2168 k==f:True A1=     0.90ms A2=     1.18ms A3=     1.39ms
+cadeia_ciclos  N=2^13 n=    3856 m=    4337 k==f:True A1=     1.71ms A2=     2.30ms A3=     2.74ms
+cadeia_ciclos  N=2^14 n=    7712 m=    8675 k==f:True A1=     3.79ms A2=     4.75ms A3=     5.69ms
+cadeia_ciclos  N=2^15 n=   15424 m=   17351 k==f:True A1=     8.20ms A2=    10.35ms A3=    13.05ms
+cadeia_ciclos  N=2^16 n=   30840 m=   34694 k==f:True A1=    18.61ms A2=    24.07ms A3=    32.34ms
+cadeia_ciclos  N=2^17 n=   61680 m=   69389 k==f:True A1=    49.27ms A2=    59.48ms A3=    85.05ms
+cadeia_ciclos  N=2^18 n=  123360 m=  138779 k==f:True A1=   124.86ms A2=   158.99ms A3=   240.85ms
+cadeia_ciclos  N=2^19 n=  246728 m=  277568 k==f:True A1=   330.71ms A2=   435.65ms A3=   611.48ms
+cadeia_ciclos  N=2^20 n=  493448 m=  555128 k==f:True A1=   658.91ms A2=   981.63ms A3=  1438.92ms
+cadeia_ciclos  N=2^21 n=  986896 m= 1110257 k==f:True A1=  1475.05ms A2=  2076.96ms A3=  3137.41ms
+gnm1           N=2^10 n=     512 m=     512 k==f:True A1=     0.22ms A2=     0.34ms A3=     0.41ms
+gnm1           N=2^11 n=    1024 m=    1024 k==f:True A1=     0.53ms A2=     0.68ms A3=     0.83ms
+gnm1           N=2^12 n=    2048 m=    2048 k==f:True A1=     1.04ms A2=     1.47ms A3=     1.72ms
+gnm1           N=2^13 n=    4096 m=    4096 k==f:True A1=     2.00ms A2=     2.62ms A3=     3.07ms
+gnm1           N=2^14 n=    8192 m=    8192 k==f:True A1=     4.07ms A2=     5.63ms A3=     6.75ms
+gnm1           N=2^15 n=   16384 m=   16384 k==f:True A1=     9.47ms A2=    12.47ms A3=    15.85ms
+gnm1           N=2^16 n=   32768 m=   32768 k==f:True A1=    21.28ms A2=    28.59ms A3=    38.08ms
+gnm1           N=2^17 n=   65536 m=   65536 k==f:True A1=    57.71ms A2=    77.37ms A3=   111.99ms
+gnm1           N=2^18 n=  131072 m=  131072 k==f:True A1=   166.48ms A2=   232.85ms A3=   340.74ms
+gnm1           N=2^19 n=  262144 m=  262144 k==f:True A1=   386.82ms A2=   513.24ms A3=   763.43ms
+gnm1           N=2^20 n=  524288 m=  524288 k==f:True A1=   799.60ms A2=  1069.11ms A3=  1720.87ms
+gnm1           N=2^21 n= 1048576 m= 1048576 k==f:True A1=  1708.76ms A2=  2273.33ms A3=  3652.03ms
+gnm2           N=2^10 n=     341 m=     682 k==f:True A1=     0.28ms A2=     0.38ms A3=     0.42ms
+gnm2           N=2^11 n=     683 m=    1366 k==f:True A1=     0.57ms A2=     0.89ms A3=     0.96ms
+gnm2           N=2^12 n=    1365 m=    2730 k==f:True A1=     1.10ms A2=     1.55ms A3=     1.70ms
+gnm2           N=2^13 n=    2731 m=    5462 k==f:True A1=     2.21ms A2=     3.03ms A3=     4.23ms
+gnm2           N=2^14 n=    5461 m=   10922 k==f:True A1=     6.10ms A2=     7.73ms A3=     8.84ms
+gnm2           N=2^15 n=   10923 m=   21846 k==f:True A1=     9.71ms A2=    12.89ms A3=    15.80ms
+gnm2           N=2^16 n=   21845 m=   43690 k==f:True A1=    22.89ms A2=    29.62ms A3=    38.61ms
+gnm2           N=2^17 n=   43691 m=   87382 k==f:True A1=    53.19ms A2=    78.64ms A3=   105.64ms
+gnm2           N=2^18 n=   87381 m=  174762 k==f:True A1=   165.44ms A2=   205.78ms A3=   307.97ms
+gnm2           N=2^19 n=  174763 m=  349526 k==f:True A1=   409.61ms A2=   511.36ms A3=   794.09ms
+gnm2           N=2^20 n=  349525 m=  699050 k==f:True A1=   949.13ms A2=  1212.57ms A3=  1913.46ms
+gnm2           N=2^21 n=  699051 m= 1398102 k==f:True A1=  2031.69ms A2=  2592.42ms A3=  4183.47ms
+gnm8           N=2^10 n=     114 m=     912 k==f:True A1=     0.18ms A2=     0.38ms A3=     0.41ms
+gnm8           N=2^11 n=     228 m=    1824 k==f:True A1=     0.33ms A2=     0.60ms A3=     0.61ms
+gnm8           N=2^12 n=     455 m=    3640 k==f:True A1=     0.86ms A2=     1.64ms A3=     1.61ms
+gnm8           N=2^13 n=     910 m=    7280 k==f:True A1=     1.71ms A2=     2.96ms A3=     3.25ms
+gnm8           N=2^14 n=    1820 m=   14560 k==f:True A1=     3.47ms A2=     6.10ms A3=     6.67ms
+gnm8           N=2^15 n=    3641 m=   29128 k==f:True A1=     7.67ms A2=    12.44ms A3=    14.25ms
+gnm8           N=2^16 n=    7282 m=   58256 k==f:True A1=    17.02ms A2=    26.66ms A3=    32.38ms
+gnm8           N=2^17 n=   14564 m=  116512 k==f:True A1=    39.92ms A2=    64.58ms A3=    84.20ms
+gnm8           N=2^18 n=   29127 m=  233016 k==f:True A1=   126.62ms A2=   177.00ms A3=   257.94ms
+gnm8           N=2^19 n=   58254 m=  466032 k==f:True A1=   333.98ms A2=   434.71ms A3=   685.08ms
+gnm8           N=2^20 n=  116508 m=  932064 k==f:True A1=   770.71ms A2=  1044.69ms A3=  1593.01ms
+gnm8           N=2^21 n=  233017 m= 1864136 k==f:True A1=  1808.74ms A2=  2315.51ms A3=  4128.75ms
+completo       N=2^10 n=      45 m=     990 k==f:True A1=     0.17ms A2=     0.39ms A3=     0.40ms
+completo       N=2^11 n=      64 m=    2016 k==f:True A1=     0.27ms A2=     0.61ms A3=     0.60ms
+completo       N=2^12 n=      90 m=    4005 k==f:True A1=     0.53ms A2=     1.25ms A3=     1.27ms
+completo       N=2^13 n=     128 m=    8128 k==f:True A1=     1.17ms A2=     2.69ms A3=     2.74ms
+completo       N=2^14 n=     181 m=   16290 k==f:True A1=     2.03ms A2=     4.71ms A3=     4.52ms
+completo       N=2^15 n=     256 m=   32640 k==f:True A1=     3.96ms A2=     9.39ms A3=     8.94ms
+completo       N=2^16 n=     362 m=   65341 k==f:True A1=     9.53ms A2=    23.12ms A3=    23.51ms
+completo       N=2^17 n=     512 m=  130816 k==f:True A1=    20.94ms A2=    51.27ms A3=    54.38ms
+completo       N=2^18 n=     724 m=  261726 k==f:True A1=    41.53ms A2=   101.81ms A3=   111.94ms
+completo       N=2^19 n=    1024 m=  523776 k==f:True A1=    82.34ms A2=   200.28ms A3=   228.21ms
+completo       N=2^20 n=    1448 m= 1047628 k==f:True A1=   168.99ms A2=   441.05ms A3=   477.90ms
+completo       N=2^21 n=    2048 m= 2096128 k==f:True A1=   347.82ms A2=   886.17ms A3=   984.79ms
+ingênuo gnm2 N=128 A4=0.8ms
+ingênuo gnm2 N=256 A4=3.0ms
+ingênuo gnm2 N=512 A4=12.1ms
+ingênuo gnm2 N=1024 A4=57.6ms
+ingênuo gnm2 N=2048 A4=252.7ms
+ingênuo gnm2 N=4096 A4=1027.3ms
+ingênuo gnm2 N=8192 A4=4115.7ms
+ingênuo ciclo N=128 A4=0.9ms
+ingênuo ciclo N=256 A4=3.5ms
+ingênuo ciclo N=512 A4=9.8ms
+ingênuo ciclo N=1024 A4=42.0ms
+ingênuo ciclo N=2048 A4=179.3ms
+ingênuo ciclo N=4096 A4=763.6ms
+ingênuo ciclo N=8192 A4=2945.6ms

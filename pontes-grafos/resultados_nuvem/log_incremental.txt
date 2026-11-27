@@ -1,0 +1,32 @@
+A5 gnm2 N=2^10 n=341 q=682 0.88ms; A2(final)=0.39ms; reenr=416 (n log n=2869) contr=304
+A5 gnm2 N=2^11 n=683 q=1366 1.49ms; A2(final)=0.72ms; reenr=848 (n log n=6431) contr=624
+A5 gnm2 N=2^12 n=1365 q=2730 3.06ms; A2(final)=1.35ms; reenr=1705 (n log n=14216) contr=1240
+A5 gnm2 N=2^13 n=2731 q=5462 6.63ms; A2(final)=2.94ms; reenr=3407 (n log n=31175) contr=2466
+A5 gnm2 N=2^14 n=5461 q=10922 14.57ms; A2(final)=6.07ms; reenr=6868 (n log n=67798) contr=4942
+A5 gnm2 N=2^15 n=10923 q=21846 27.63ms; A2(final)=13.36ms; reenr=13524 (n log n=146533) contr=9834
+A5 gnm2 N=2^16 n=21845 q=43690 61.00ms; A2(final)=28.93ms; reenr=27178 (n log n=314896) contr=19732
+A5 gnm2 N=2^17 n=43691 q=87382 144.89ms; A2(final)=69.40ms; reenr=54581 (n log n=673499) contr=39440
+A5 gnm2 N=2^18 n=87381 q=174762 340.64ms; A2(final)=197.03ms; reenr=109019 (n log n=1434362) contr=78791
+A5 gnm2 N=2^19 n=174763 q=349526 890.29ms; A2(final)=556.80ms; reenr=217951 (n log n=3043505) contr=157700
+A5 gnm2 N=2^20 n=349525 q=699050 1947.16ms; A2(final)=1168.43ms; reenr=435942 (n log n=6436516) contr=315335
+A5 arvore+k N=2^10 n=482 q=541 0.67ms; A2(final)=0.36ms; reenr=645 (n log n=4296) contr=216
+A5 arvore+k N=2^11 n=964 q=1083 1.33ms; A2(final)=0.65ms; reenr=1315 (n log n=9556) contr=394
+A5 arvore+k N=2^12 n=1928 q=2168 2.52ms; A2(final)=1.22ms; reenr=2579 (n log n=21040) contr=865
+A5 arvore+k N=2^13 n=3856 q=4337 5.02ms; A2(final)=2.44ms; reenr=5174 (n log n=45936) contr=1634
+A5 arvore+k N=2^14 n=7711 q=8673 10.89ms; A2(final)=5.42ms; reenr=10386 (n log n=99570) contr=3320
+A5 arvore+k N=2^15 n=15421 q=17347 23.72ms; A2(final)=11.79ms; reenr=20806 (n log n=214546) contr=6611
+A5 arvore+k N=2^16 n=30841 q=34695 54.13ms; A2(final)=27.14ms; reenr=41600 (n log n=459918) contr=13253
+A5 arvore+k N=2^17 n=61681 q=69390 130.28ms; A2(final)=63.97ms; reenr=83591 (n log n=981501) contr=26381
+A5 arvore+k N=2^18 n=123362 q=138781 371.96ms; A2(final)=186.11ms; reenr=166681 (n log n=2086365) contr=52845
+A5 arvore+k N=2^19 n=246724 q=277563 869.84ms; A2(final)=432.64ms; reenr=333478 (n log n=4419453) contr=105519
+A5 arvore+k N=2^20 n=493448 q=555128 1928.84ms; A2(final)=961.84ms; reenr=666059 (n log n=9332354) contr=211300
+A6 gnm2 N=2^9 A6=31.0ms A5=0.35ms
+A6 gnm2 N=2^10 A6=127.2ms A5=0.82ms
+A6 gnm2 N=2^11 A6=555.6ms A5=1.83ms
+A6 gnm2 N=2^12 A6=2375.1ms A5=3.82ms
+A6 gnm2 N=2^13 A6=10438.0ms A5=10.09ms
+A6 arvore+k N=2^9 A6=25.4ms A5=0.38ms
+A6 arvore+k N=2^10 A6=112.9ms A5=0.82ms
+A6 arvore+k N=2^11 A6=448.4ms A5=1.68ms
+A6 arvore+k N=2^12 A6=1863.3ms A5=3.20ms
+A6 arvore+k N=2^13 A6=7597.3ms A5=6.33ms

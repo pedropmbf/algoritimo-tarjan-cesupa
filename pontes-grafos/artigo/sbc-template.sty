@@ -1,0 +1,72 @@
+% ---------------------------------------------------------------------------
+% sbc-template.sty  --  reprodução local do leiaute do modelo SBC
+% (Sociedade Brasileira de Computação) para compilação fora do Overleaf.
+% Para a entrega, pode-se usar o arquivo oficial da SBC no lugar deste:
+% o artigo.tex usa apenas os comandos do modelo oficial
+% (\address, \email, abstract, resumo).
+%
+% Leiaute do modelo: A4, margens sup. 3,5 cm / inf. 2,5 cm / esq. e dir. 3,0 cm,
+% Times 12 pt, título 16 pt negrito, seções 13 pt negrito, recuo de
+% parágrafo 1,27 cm, 6 pt antes de cada parágrafo, resumo/abstract em
+% itálico recuados 0,8 cm.
+% ---------------------------------------------------------------------------
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sbc-template}[2026/10/12 replica local do modelo SBC]
+
+\RequirePackage[a4paper,top=3.5cm,bottom=2.5cm,left=3cm,right=3cm,
+  headheight=0pt,headsep=0pt,footskip=1cm]{geometry}
+
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{6pt}
+
+% --- seções -----------------------------------------------------------------
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-12pt}{0.1pt}{\fontsize{13}{15}\selectfont\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-12pt}{0.1pt}{\normalsize\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+  {-12pt}{0.1pt}{\normalsize\bfseries}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\quad}
+
+% --- título, autores e endereços -------------------------------------------
+\newcommand{\@address}{}
+\newcommand{\address}[1]{\gdef\@address{#1}}
+\newcommand{\email}[1]{{\small\texttt{#1}}}
+\newcommand{\instnum}[1]{$^{#1}$}
+
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}%
+  \begin{center}
+    {\fontsize{16}{19}\selectfont\bfseries \@title\par}
+    \vspace{12pt}
+    {\bfseries \@author\par}
+    \vspace{12pt}
+    {\@address\par}
+  \end{center}
+  \vspace{6pt}}
+
+% --- abstract e resumo ------------------------------------------------------
+\renewenvironment{abstract}%
+  {\list{}{\leftmargin=0.8cm\rightmargin=0.8cm\listparindent=0pt
+    \parsep=0pt\topsep=6pt}\item\relax\itshape\textbf{\upshape\bfseries Abstract.}~}%
+  {\endlist}
+\newenvironment{resumo}%
+  {\list{}{\leftmargin=0.8cm\rightmargin=0.8cm\listparindent=0pt
+    \parsep=0pt\topsep=6pt}\item\relax\itshape\textbf{\upshape\bfseries Resumo.}~}%
+  {\endlist}
+
+% --- legendas e referências -----------------------------------------------
+\renewcommand{\refname}{Referências}
+\renewenvironment{thebibliography}[1]
+  {\section*{\refname}%
+   \list{}{\leftmargin=0.5cm\itemindent=-0.5cm\itemsep=3pt\parsep=0pt
+     \topsep=0pt\def\makelabel##1{}}%
+   \sloppy\clubpenalty4000\widowpenalty4000}
+  {\endlist}
+\def\@lbibitem[#1]#2{\item\if@filesw{\let\protect\noexpand
+  \immediate\write\@auxout{\string\bibcite{#2}{#1}}}\fi\ignorespaces}
+
+% quebras de página não são forçadas antes de títulos de seção
+\@secpenalty=0
+\pagestyle{plain}
+\endinput

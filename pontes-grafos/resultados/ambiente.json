@@ -1,0 +1,9 @@
+{
+  "cpu": "AMD Ryzen 9 9900X",
+  "nucleos": 24,
+  "memoria": "32 GB DDR5-6000",
+  "so": "Windows 11",
+  "python": "CPython 3.14.7",
+  "cpu_detectado": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "nota": "cpu e memoria informados pelo grupo; no Windows o script so obtem o identificador da familia"
+}

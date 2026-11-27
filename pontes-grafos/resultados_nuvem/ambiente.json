@@ -1,0 +1,7 @@
+{
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "nucleos": 2,
+  "memoria": "7.8 GiB",
+  "so": "Linux 6.18.44-fc-v880",
+  "python": "CPython 3.13.18"
+}

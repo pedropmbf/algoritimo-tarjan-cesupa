@@ -1,0 +1,324 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{mathptmx}
+  \usepackage[no-math]{fontspec}
+  \setmainfont{TeX Gyre Termes}
+  % sem padrões de hifenização pt instalados localmente: idioma vazio
+  \expandafter\ifx\csname l@portuges\endcsname\relax
+    \expandafter\newlanguage\csname l@portuges\endcsname\fi
+  \usepackage{polyglossia}
+  \setmainlanguage[variant=brazilian]{portuguese}
+\else
+  \usepackage[brazil]{babel}
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{times}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{graphicx}
+\usepackage{multirow}
+\graphicspath{{../resultados/}}
+% números citados no texto: gerados por experimentos/analise.py
+\input{../resultados/tex/macros.tex}
+
+\emergencystretch=2em
+\sloppy
+\newcommand{\disc}{\mathit{disc}}
+\newcommand{\low}{\mathit{low}}
+
+\title{Pontes em Grafos: Contagem Exata, Ordem de Crescimento\\
+e Manutenção Incremental Amortizada}
+
+\author{Pedro Paulo, Yuri Aguiar, João Vitor Rath, Marcos Silva}
+
+\address{Curso de Ciência da Computação -- Centro Universitário do Estado do Pará (CESUPA)\\
+Belém -- PA -- Brasil}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A bridge is an edge whose removal disconnects part of a graph. Tarjan's algorithm finds all bridges in linear time, but this bound is stated only up to constants and rarely confronted with measurements, as are the amortized bounds of dynamic algorithms. We prove the algorithm correct and derive its exact unit-cost function, $f(n,m)=17n+28m+2c+2B+8\in\Theta(n+m)$, and implement five algorithms in Python~3, including Westbrook and Tarjan's incremental one. On eight graph families with $n+m$ from $2^{10}$ to $2^{21}$, the instrumented count equals $f$ on every instance, and the naive method grows quadratically as predicted. The running time of the linear algorithms, however, follows the count only up to $n+m=2^{16}$; beyond that, on sparse graphs, the doubling ratio rises to \depoisDois{} on two different machines; a control experiment that relabels vertices in DFS order, with the same operation count, makes the time on paths linear again (doubling ratio \locdobrcamdfs) and improves it on random graphs, attributing the gap to the memory hierarchy rather than to the analysis. The incremental algorithm keeps the bridges with about three steps of work per insertion, far below its $O(n\log n+q)$ bound, and processes a whole insertion sequence for the cost of about two static runs, whereas recomputation after every insertion is quadratic.
+\end{abstract}
+
+\begin{resumo}
+Uma ponte é uma aresta cuja remoção desconecta parte de um grafo, um ponto único de falha de uma rede. O algoritmo de Tarjan encontra todas as pontes em tempo linear, mas esse limite é enunciado só a menos de constantes e raramente confrontado com medições, assim como os limites amortizados dos algoritmos dinâmicos. Este trabalho prova a corretude do algoritmo e deriva sua função de custo exata no modelo unitário, $f(n,m)=17n+28m+2c+2B+8\in\Theta(n+m)$. Em Python~3, implementa as versões recursiva e iterativa, a decomposição em cadeias, o método ingênuo e o algoritmo incremental de Westbrook e Tarjan. Em oito famílias de grafos, com $n+m$ de $2^{10}$ a $2^{21}$, a contagem instrumentada coincide com $f$ em todas as instâncias, e o método ingênuo cresce de forma quadrática, como previsto. O tempo dos algoritmos lineares, porém, só acompanha a contagem até $n+m=2^{16}$; a partir daí, nos grafos esparsos, a razão de dobramento sobe para \depoisDois{}, em duas máquinas diferentes. Um experimento de controle, que renumera os vértices na ordem da busca sem mudar a contagem, torna o tempo de novo linear nos caminhos (razão de dobramento \locdobrcamdfs) e o melhora nos grafos aleatórios, o que atribui a divergência à hierarquia de memória, não à análise. O algoritmo incremental mantém as pontes com cerca de três passos de trabalho por inserção, muito abaixo da cota $O(n\log n+q)$, e processa toda a sequência pelo custo de cerca de duas execuções estáticas, enquanto o recálculo a cada inserção é quadrático.
+\end{resumo}
+
+\noindent\textbf{Palavras-chave:} pontes em grafos; busca em profundidade; análise assintótica; análise amortizada.\\
+\textbf{Keywords:} graph bridges; depth-first search; asymptotic analysis; amortized analysis.
+
+% =====================================================================
+\section{Introdução}
+
+Em uma rede modelada como grafo não dirigido --- cruzamentos ligados por vias, roteadores ligados por enlaces, subestações ligadas por linhas de transmissão --- algumas conexões são insubstituíveis: se forem interrompidas, uma parte da rede deixa de alcançar a outra. Essas arestas são as \emph{pontes} do grafo. Identificá-las é o primeiro passo de análises de vulnerabilidade, do planejamento de redundância e da decomposição em componentes 2-aresta-conexas, usada como subrotina em problemas de conectividade mais gerais \cite{Georgiadis2021}.
+
+\textbf{Formulação do problema.} \emph{Entrada:} um grafo simples não dirigido $G=(V,E)$, $V=\{1,\dots,n\}$, $|E|=m$, dado por listas de adjacência $\mathit{Adj}[1..n]$ que somam $2m$ entradas, com a pré-condição: (P1) $w\in \mathit{Adj}[u]\Leftrightarrow u\in\mathit{Adj}[w]$; (P2) $u\notin\mathit{Adj}[u]$; (P3) nenhum $w$ se repete em $\mathit{Adj}[u]$. \emph{Saída:} o conjunto $P\subseteq E$ tal que $(u,w)\in P$ se e somente se $G-(u,w)$ tem mais componentes conexas que $G$; se não há pontes, $P=\emptyset$. Na versão \emph{incremental}, o grafo começa sem arestas e recebe $q$ inserções, e após cada uma deve-se saber quais arestas são pontes.
+
+\textbf{Objetivo geral.} Analisar formal e empiricamente algoritmos de detecção de pontes, confrontando a função de custo exata e a ordem de crescimento do algoritmo de Tarjan com medições (eixo principal: E1, ordens assintóticas) e estendendo o estudo ao cenário incremental sob análise amortizada (eixo secundário: E2).
+
+\textbf{Objetivos específicos.} (i) Enunciar o problema como contrato e demonstrar a corretude do algoritmo de Tarjan; (ii) obter a função exata $f(n,m)$ no modelo de custo unitário e provar $f\in\Theta(n+m)$ com constantes explícitas; (iii) comparar as abordagens da literatura; (iv) implementar em Python~3 o algoritmo de Tarjan, a decomposição em cadeias, o método ingênuo e um algoritmo incremental com união-busca; (v) verificar experimentalmente se as contagens coincidem com $f(n,m)$, se o tempo cresce linearmente em $n+m$ e se o custo amortizado por inserção respeita o limite teórico.
+
+\textbf{Justificativa.} A matriz de referências deste trabalho (Anexo) mostra dois grupos de artigos: os estáticos clássicos \cite{Tarjan1972,Tarjan1974,Hopcroft1973,Schmidt2013}, que provam $O(n+m)$ sem constantes e sem experimentos, e os dinâmicos \cite{Westbrook1992,Holm2001,Holm2018,Holm2021}, que provam limites amortizados também sem avaliação empírica. Só \cite{Dong2023} mede desempenho em grafos reais, e para biconectividade paralela. Nenhuma referência (a) explicita as constantes da função de custo e as confronta com contagens instrumentadas, nem (b) mede o custo amortizado de um algoritmo incremental de pontes contra o recálculo estático. Este artigo ocupa essas lacunas, levando a análise linha a linha de \cite{Ziviani2007} e \cite{Cormen2012} a um algoritmo de grafos não trivial e indicando a partir de que tamanho a escolha do algoritmo importa.
+
+\textbf{Organização.} A Seção~\ref{sec:fund} apresenta definições, o algoritmo de Tarjan com o custo de cada linha, sua análise e a comparação da literatura; a Seção~\ref{sec:metodo} descreve implementações, instâncias e protocolo de medição; a Seção~\ref{sec:resultados} apresenta e discute os resultados; a Seção~\ref{sec:conclusao} conclui.
+
+% =====================================================================
+\section{Fundamentação Teórica e Trabalhos Relacionados}\label{sec:fund}
+
+\subsection{Definições e notação}
+
+Uma aresta $e$ é \emph{ponte} se $G-e$ tem mais componentes conexas que $G$; equivalentemente, $e$ não pertence a nenhum ciclo. Sem as pontes, restam as \emph{componentes 2-aresta-conexas}; contraindo cada uma a um vértice obtém-se a \emph{floresta de pontes}. Escrevemos $c$ para o número de componentes conexas e $B$ para o número de pontes; como toda ponte está em qualquer floresta geradora, $B\le n-c$.
+
+Com dois parâmetros de tamanho, usamos notação assintótica em duas variáveis com $N=n+m$: $f(n,m)\in O(g(n,m))$ se existem $c>0$ e $N_0$ com $f(n,m)\le c\,g(n,m)$ sempre que $n+m\ge N_0$; $\Omega$ inverte a desigualdade e $\Theta=O\cap\Omega$ \cite{Cormen2012}. Para custos amortizados, adota-se o método do potencial: com $\Phi_i\ge\Phi_0$, o custo amortizado da $i$-ésima operação é $\hat c_i=c_i+\Phi_i-\Phi_{i-1}$ e $\sum_i c_i\le\sum_i \hat c_i$ \cite{Tarjan1985}. No modelo de custo da disciplina, atribuição, operação aritmética, comparação, operador lógico, acesso indexado e devolução custam 1 unidade de tempo (u.t.) e o teste de cada laço executa uma vez a mais que o corpo \cite{Ziviani2007}. Fixamos ainda duas convenções: a escrita em posição indexada ($\low[u]\leftarrow x$) conta só a atribuição, e a chamada de procedimento custa 1~u.t.
+
+\subsection{O algoritmo de Tarjan e seu custo exato}
+
+O algoritmo \cite{Tarjan1974}, derivado da busca em profundidade (DFS) de \cite{Tarjan1972} (ver também \cite{Sedgewick2011}, Seção 4.1), numera cada vértice $u$ pela ordem de descoberta, $\disc[u]$, e calcula $\low[u]$, o menor $\disc$ alcançável a partir da subárvore $T_u$ usando no máximo uma aresta que não seja a do pai. A aresta de árvore $(u,w)$ é ponte se e somente se $\low[w]>\disc[u]$; arestas fora da árvore fecham ciclo e nunca são pontes. Sem arestas cruzadas na DFS não dirigida, a prova usa dois lemas: (L1) ao fim de $\textsc{Visita}(u,\mathit{pai})$, $\low[u]$ é o mínimo entre $\disc[u]$ e os $\disc[x]$ de vértices $x\notin T_u$ ligados a $T_u$ por aresta diferente de $(u,\mathit{pai})$, por indução na altura de $T_u$; (L2) $(u,w)$ é ponte $\Leftrightarrow\low[w]>\disc[u]$. A pré-condição P3 é necessária: com duas arestas paralelas $1$--$2$ e a aresta $2$--$3$, as cópias de $1$ em $\mathit{Adj}[2]$ são confundidas com a aresta do pai e a saída é $\{(2,3),(1,2)\}$ em vez de $\{(2,3)\}$.
+
+\textbf{Prova de corretude.} (L1) Por indução na altura de $T_u$: se $u$ é folha, toda aresta de $u$ que não leva ao pai leva a um ancestral já descoberto (linha~20), e $\low[u]$ termina como o mínimo entre $\disc[u]$ e esses $\disc$. No passo, cada filho $w$ já tem $\low[w]$ correto pela hipótese de indução; a linha~16 o incorpora, e a linha~20 trata as arestas de retorno que saem do próprio $u$. Como numa DFS não dirigida toda aresta fora da árvore liga um vértice a um ancestral, essas são as únicas saídas de $T_u$. (L2) Se $\low[w]\le\disc[u]$, há uma aresta de retorno de $T_w$ para $u$ ou um ancestral de $u$; com o caminho na árvore, ela fecha um ciclo que contém $(u,w)$, que portanto não é ponte. Se $\low[w]>\disc[u]$, nenhuma aresta sai de $T_w$ exceto $(u,w)$, e removê-la desliga $T_w$ do resto. A saída é, assim, exatamente o conjunto $P$ do contrato.
+
+\begin{table}[t]
+\centering
+\caption{Pseudocódigo do algoritmo de Tarjan com o custo de cada linha e o número de execuções ($d_u=|\mathit{Adj}[u]|$, $t=n-c$ arestas de árvore). O programa instrumentado acumula exatamente esses custos.}
+\label{tab:pseudo}
+\footnotesize
+\begin{tabular}{@{}r@{\hspace{6pt}}l@{\hspace{10pt}}r@{\hspace{8pt}}l@{}}
+\toprule
+& \textsc{Pontes}$(G)$ & custo & vezes \\
+\midrule
+1 & $n\leftarrow|V|$;\ \ $\mathit{tempo}\leftarrow0$;\ \ $P\leftarrow\emptyset$;\ \ $u\leftarrow1$ & 4 & 1\\
+2 & \textbf{enquanto} $u\le n$ & 1 & $n+1$\\
+3 & \quad $\disc[u]\leftarrow0$;\ \ $\low[u]\leftarrow0$;\ \ $u\leftarrow u+1$ & 4 & $n$\\
+4 & $u\leftarrow1$ & 1 & 1\\
+5 & \textbf{enquanto} $u\le n$ & 1 & $n+1$\\
+6 & \quad \textbf{se} $\disc[u]=0$ \textbf{então} & 2 & $n$\\
+7 & \quad\quad \textsc{Visita}$(u,0)$ & 1 & $c$\\
+8 & \quad $u\leftarrow u+1$ & 2 & $n$\\
+9 & \textbf{devolve} $P$ & 1 & 1\\
+\midrule
+& \textsc{Visita}$(u,\mathit{pai})$ & & \\
+\midrule
+10 & $\mathit{tempo}\leftarrow\mathit{tempo}+1$;\ \ $\disc[u]\leftarrow\mathit{tempo}$ & 3 & $n$\\
+11 & $\low[u]\leftarrow\disc[u]$;\ \ $i\leftarrow1$ & 3 & $n$\\
+12 & \textbf{enquanto} $i\le|\mathit{Adj}[u]|$ & 2 & $\sum_u(d_u+1)=2m+n$\\
+13 & \quad $w\leftarrow\mathit{Adj}[u][i]$ & 3 & $2m$\\
+14 & \quad \textbf{se} $\disc[w]=0$ \textbf{então} & 2 & $2m$\\
+15 & \quad\quad \textsc{Visita}$(w,u)$ & 1 & $t$\\
+16 & \quad\quad $\low[u]\leftarrow\min(\low[u],\low[w])$ & 4 & $t$\\
+17 & \quad\quad \textbf{se} $\low[w]>\disc[u]$ \textbf{então} & 3 & $t$\\
+18 & \quad\quad\quad $P\leftarrow P\cup\{(u,w)\}$ & 2 & $B$\\
+19 & \quad \textbf{senão se} $w\ne\mathit{pai}$ \textbf{então} & 1 & $2m-t$\\
+20 & \quad\quad $\low[u]\leftarrow\min(\low[u],\disc[w])$ & 4 & $2m-2t$\\
+21 & \quad $i\leftarrow i+1$ & 2 & $2m$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Função de custo.} A Tabela~\ref{tab:pseudo} dá o custo e o número de execuções de cada linha. As contagens vêm de três fatos: cada vértice é visitado uma vez ($n$ chamadas de \textsc{Visita}, $c$ delas a partir do laço principal); cada entrada das listas de adjacência é examinada uma vez ($\sum_u d_u=2m$); e, das $2m$ entradas, $t=n-c$ levam a um vértice ainda não descoberto (arestas de árvore), outras $t$ levam ao pai (o retorno da aresta de árvore, barrado na linha~19 graças a P3), e as $2m-2t$ restantes são arestas de retorno. Somando: o laço principal custa $10n+c+8$; dentro de \textsc{Visita}, as linhas por vértice custam $8n$, as por entrada $(2+3+2+2)\cdot2m=18m$, a linha~19 custa $2m-t$, a linha~20 custa $4(2m-2t)$, as linhas 15--17 custam $8t$ e a linha~18 custa $2B$. Com $t=n-c$,
+\begin{equation}\label{eq:f}
+\begin{aligned}
+f(n,m)&=(10n+c+8)+8n+18m+(2m-t)+(8m-8t)+8t+2B\\
+&=17n+28m+2c+2B+8 .
+\end{aligned}
+\end{equation}
+Como $1\le c+B\le n$, o melhor caso (grafo conexo sem pontes, p.ex.\ o ciclo $C_n$) é $17n+28m+10$ e o pior (floresta, p.ex.\ o caminho $P_n$) é $19n+28m+8$. Logo $17(n+m)\le f(n,m)\le 29(n+m)$ para $n+m\ge 8$: $f\in\Theta(n+m)$ com $(c_1,c_2,N_0)=(17,29,8)$. Nenhum termo pode ser descartado: no caminho, $f=47n-20<c\,n^2$ para $n>47/c$, logo $f\notin\Omega(n^2)$; no completo $K_n$, $f\ge 14n(n-1)$, logo $f\notin O(n)$. Na instância de rastreio do grupo ($n=7$, $m=8$, $c=1$, $B=2$), a fórmula dá 357 u.t., valor confirmado instrumentando o código. Quanto ao espaço, além das listas de entrada ($\Theta(n+m)$), o algoritmo usa os vetores $\disc$ e $\low$ ($2n$ posições), o conjunto $P$ (até $n-1$ arestas) e a pilha de recursão, cuja profundidade é a altura da árvore de DFS --- até $n$ no caminho, que é o pior caso. O espaço auxiliar é, portanto, $\Theta(n)$; a versão iterativa troca a pilha de chamadas por uma explícita.
+
+\subsection{Abordagens estáticas e paralelas}
+
+O \emph{método ingênuo} remove cada aresta e testa por busca se seus extremos continuam ligados, em $\Theta(m(n+m))$ em grafos conexos. No mesmo modelo, em grafo conexo sem pontes (cada busca alcança todo o grafo), $f_{\mathrm{ing}}\ge m(9n+18m)$: para $m=2n$ e $n=100$, cerca de $9\cdot10^5$ u.t.\ contra $7{,}3\cdot10^3$ do algoritmo de Tarjan. Com pontes a busca para numa das partes, e a cota não vale como enunciada. \cite{Hopcroft1973} usam a mesma técnica de rótulos sobre a DFS para o problema vizinho das componentes biconexas e vértices de corte, também em tempo linear e com ênfase na implementação, enquanto \cite{Tarjan1974} isola o caso das arestas em uma nota de duas páginas. \cite{Schmidt2013} propõe uma alternativa mais simples de verificar: após a DFS, decompõe o grafo em \emph{cadeias} (caminhos e ciclos gerados a partir de cada aresta de retorno); uma aresta é ponte se e somente se não pertence a nenhuma cadeia, e a mesma decomposição certifica 2-vértice e 2-aresta-conectividade. As três abordagens empatam em $\Theta(n+m)$ e diferem nas constantes, no número de passadas sobre as listas e na facilidade de implementar sem recursão --- relevante em Python, cujo limite padrão de profundidade de recursão impede a versão recursiva em caminhos longos.
+
+No cenário paralelo, o FAST-BCC \cite{Dong2023} tem trabalho esperado $O(n+m)$, \emph{span} polilogarítmico e $O(n)$ de espaço auxiliar; avaliado em 27 grafos, foi o mais rápido em paralelo, mas sequencialmente ficou cerca de 2,8 vezes mais lento que Hopcroft--Tarjan --- indício de que, em execução sequencial, a DFS continua sendo a linha de base. \cite{Georgiadis2021} generalizam a questão a cortes de até três arestas, obtendo as componentes 4-aresta-conexas em tempo linear; as pontes são o primeiro nível dessa hierarquia.
+
+\subsection{Abordagens dinâmicas e análise amortizada}
+
+Recalcular as pontes após cada uma de $q$ atualizações custa $\Theta(q(n+m))$. \cite{Westbrook1992} tratam o caso \emph{incremental}: mantêm a floresta de pontes com conjuntos disjuntos para as componentes 2-aresta-conexas e, ao inserir $(a,b)$, (i) se $a$ e $b$ estão em árvores distintas, ligam-nas re-enraizando a menor --- cada vértice é re-enraizado $O(\log n)$ vezes, pois o tamanho de sua árvore ao menos dobra; (ii) senão, o caminho entre eles vira ciclo e suas pontes são contraídas --- cada ponte é destruída no máximo uma vez. O total é $O(n\log n+q)$ com estruturas simples e $O(q\,\alpha(q,n))$ com árvores dinâmicas, limite que os autores mostram ótimo. O argumento é tipicamente amortizado \cite{Tarjan1985}: uma inserção isolada pode custar $\Theta(n)$, mas a soma é quase linear. No caso \emph{totalmente dinâmico}, \cite{Holm2001} obtêm $O(\log^4 n)$ amortizado por atualização para 2-aresta-conectividade, melhorado para $\tilde O(\log^2 n)$ com espaço linear por \cite{Holm2018}; no caso \emph{decremental} em grafos planares e livres de menores, \cite{Holm2021} alcançam $O(n+m)$ de pré-processamento, $O(m)$ para toda a sequência de remoções e consultas em $O(1)$.
+
+\begin{table}[t]
+\centering
+\caption{Comparação das abordagens da matriz de referências ($q$ = número de atualizações).}
+\label{tab:comp}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Abordagem & Cenário & Tempo (espaço) & Validação \\
+\midrule
+Ingênua (remover e buscar) & estático & $\Theta(m(n+m))$ ($\Theta(n+m)$) & --- \\
+Tarjan \cite{Tarjan1974} & estático & $\Theta(n+m)$ ($\Theta(n+m)$) & prova \\
+\cite{Hopcroft1973} & estático & $\Theta(n+m)$ ($\Theta(n+m)$) & prova \\
+Cadeias \cite{Schmidt2013} & estático & $\Theta(n+m)$ ($\Theta(n+m)$) & prova \\
+FAST-BCC \cite{Dong2023} & paralelo & $O(n+m)$ esperado; span polilog.\ ($O(n)$ aux.) & prova + exper. \\
+\cite{Westbrook1992} & incremental & $O(n\log n+q)$ ou $O(q\,\alpha(q,n))$ total ($O(n)$) & prova \\
+\cite{Holm2001} & tot.\ dinâmico & $O(\log^4 n)$ amort./atualização & prova \\
+\cite{Holm2018} & tot.\ dinâmico & $\tilde O(\log^2 n)$ amort./atualização ($O(m)$) & prova \\
+\cite{Holm2021} & decremental, planar & $O(n+m)$ total; consulta $O(1)$ & prova \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Discussão comparativa.} A Tabela~\ref{tab:comp} mostra três pontos. Primeiro, no cenário estático sequencial as abordagens exatas empatam em $\Theta(n+m)$; só a análise com constantes, como a Equação~\eqref{eq:f}, e a medição as distinguem, e a literatura clássica não faz nenhuma das duas. Segundo, a vantagem dos algoritmos dinâmicos é enunciada apenas de forma assintótica e amortizada: $O(n\log n+q)$ só supera $\Theta(q(n+m))$ a partir de certo $q$ e tamanho, e nenhum artigo levantado mede esse ponto de cruzamento. Terceiro, as estruturas totalmente dinâmicas \cite{Holm2001,Holm2018} são complexas demais para um bimestre, enquanto o algoritmo incremental de \cite{Westbrook1992} é curto e exibe o fenômeno amortizado. Por isso o estudo empírico se concentra no estático (ordens assintóticas, eixo principal) e no incremental (análise amortizada, eixo secundário).
+
+% =====================================================================
+\section{Metodologia}\label{sec:metodo}
+
+\textbf{Implementações.} Em Python~3, usando apenas a biblioteca padrão: (A1) Tarjan recursivo, transcrição direta da Tabela~\ref{tab:pseudo}; (A2) Tarjan iterativo com pilha explícita, que visita os vértices na mesma ordem de A1; (A3) decomposição em cadeias \cite{Schmidt2013}; (A4) método ingênuo; (A5) algoritmo incremental com união-busca, na variante $O(n\log n+q)$ de \cite{Westbrook1992}; (A6) recálculo com A2 após cada inserção, linha de base do cenário dinâmico. A1 e A2 têm versões instrumentadas que acumulam o custo de cada linha da Tabela~\ref{tab:pseudo}; em A2, os empilhamentos e desempilhamentos (um de cada por vértice) são sobrecusto da implementação e são contados à parte. A4 é instrumentado com o mesmo modelo, e A5 conta re-enraizamentos, passos da busca do ancestral comum e pontes contraídas. NetworkX serviu apenas de oráculo: as saídas de A1--A5 foram comparadas com \texttt{networkx.bridges} em 420 instâncias com até $10^4$ arestas (A5 foi conferido após \emph{cada} inserção em 200 sequências). O código, os geradores, os scripts e os dados brutos estão em um repositório Git público\footnote{\url{https://github.com/pedropmbf/algoritimo-tarjan-cesupa}.}, com instruções de reprodução.
+
+\textbf{Instâncias.} Os geradores foram escolhidos para que $c$ e $B$ sejam conhecidos em forma fechada, de modo a testar a Equação~\eqref{eq:f} com igualdade: caminhos $P_n$ (pior caso, $B=n-1$); ciclos $C_n$ (melhor caso, $B=0$); árvores aleatórias acrescidas de $n/8$ arestas (reduzem $B$ de forma controlada); cadeias de $k$ ciclos de comprimento 8 ligados por arestas simples ($B=k-1$); grafos aleatórios $G(n,m)$ com $m\in\{n,2n,8n\}$; e completos $K_n$, que isolam o efeito de $m\gg n$. Nas famílias aleatórias, $c$ e $B$ vêm do oráculo. Os rótulos dos vértices são permutados e as listas de adjacência embaralhadas, para que a ordem de visita não acompanhe a ordem da memória. Os tamanhos dobram de $n+m=2^{10}$ a $2^{21}$ (12 tamanhos por família; o ingênuo vai de $2^{7}$ a $2^{13}$), e a semente de cada instância é o próprio tamanho. Como instância real, usou-se a rede viária da Pensilvânia do repositório SNAP \cite{Leskovec2009}, com 1\,088\,092 vértices e 1\,541\,898 arestas. No cenário incremental, cada grafo $G(n,2n)$ ou árvore$+n/8$ vira uma sequência de $q=m$ inserções em ordem aleatória a partir do grafo vazio.
+
+\textbf{Métricas, ambiente e repetições.} Foram medidos tempo de relógio (\texttt{time.perf\_counter\_ns}), operações elementares contadas, pico de memória com \texttt{tracemalloc} (em execuções separadas, para não contaminar o tempo) e, no incremental, custo por inserção, re-enraizamentos e pontes contraídas. Ambiente: PC de mesa do grupo com \ambcpu{} (12 núcleos, 64~MB de cache L3), \ambmem, \ambso{} e \ambpython; um experimento por vez, sem paralelismo, para que núcleos vizinhos não disputassem cache nem reduzissem o \emph{boost}. Como réplica, o protocolo rodou também numa máquina virtual na nuvem (Xeon de 2 núcleos a 2,1~GHz, Linux, CPython~3.13). Para cada ponto, 3 execuções de aquecimento foram descartadas, seguidas de 30 medidas até $n+m=2^{18}$ e de 10 medidas (o mínimo exigido) de $2^{19}$ a $2^{21}$, onde cada execução leva segundos. A instância é gerada fora da região cronometrada, a coleta de lixo é desligada durante cada medida e a ordem das execuções é sorteada. Reportam-se medianas; o intervalo interquartil ficou, na mediana dos pontos, em \iqrmed\% da mediana.
+
+\textbf{Confronto entre as curvas empírica e assintótica.} (a) \emph{Exatidão:} a contagem instrumentada de A1/A2 deve ser igual a $f(n,m)$ em toda instância. (b) \emph{Forma:} ajuste por mínimos quadrados de $T(n,m)=\alpha n+\beta m+\gamma$ sobre as medianas de todas as famílias, ponderado pelo inverso de $T$ (erro relativo), para que os tamanhos grandes não dominem; nas contagens espera-se $\beta/\alpha\approx 28/17\approx1{,}65$. (c) \emph{Ordem:} gráfico de $T/(n+m)$, que deve estabilizar numa faixa; razão de dobramento $T(2N)/T(N)$ \cite{Sedgewick2011}, que deve tender a 2 para A1--A3 e a 4 para A4 com $m=\Theta(n)$; e inclinação da reta log-log, que deve tender a 1 e a 2, respectivamente. (d) \emph{Amortizado:} trabalho acumulado de A5 contra $n\log_2 n+q$, custo por inserção (picos isolados, média baixa) e o ponto em que A5 passa a compensar frente ao recálculo.
+
+% =====================================================================
+\section{Resultados e Discussão}\label{sec:resultados}
+
+\subsection{Corretude e exatidão da função de custo}
+
+Em todas as 420 instâncias de teste, A1--A5 devolveram o mesmo conjunto de pontes que o oráculo, e o incremental A5 manteve o conjunto certo após cada uma das inserções. Quanto ao custo, a contagem instrumentada de A1 e de A2 foi \emph{igual} a $f(n,m)=17n+28m+2c+2B+8$ em todas as instâncias de teste e em todas as \ninstcont{} instâncias dos experimentos (\ninstiguais{} de \ninstcont), de $n+m=2^{10}$ a $2^{21}$. A Tabela~\ref{tab:contagem} mostra o maior tamanho de cada família. A razão $f/(n+m)$ fica entre 17 e 29, como previsto: 23,5 no caminho e 28 no completo.
+
+\begin{table}[t]
+\centering
+\caption{Contagem instrumentada de A1/A2 no maior tamanho ($n+m\approx2^{21}$) de cada família: em todas, a contagem coincide com $f(n,m)$.}
+\label{tab:contagem}
+\footnotesize
+\input{../resultados/tex/tab_contagem.tex}
+\end{table}
+
+\subsection{Forma e ordem de crescimento do tempo}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_tempo.pdf}
+\caption{(a) Tempo mediano em $G(n,2n)$ (log-log), com o ajuste linear de A2 tracejado. (b) Tempo de A2 por elemento, $T/(n+m)$: não estabiliza, exceto em $K_n$.}
+\label{fig:tempo}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Razão de dobramento $T(2N)/T(N)$ de A2: média geométrica até $2^{16}$ e de $2^{16}$ a $2^{21}$, maior razão entre dois tamanhos vizinhos (pico) e razão do último dobramento ($2^{20}\to2^{21}$), nas duas máquinas. A previsão assintótica é 2 (e 4 para A4).}
+\label{tab:dobramento}
+\footnotesize
+\input{../resultados/tex/tab_dobramento.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ajuste $T(n,m)=\alpha n+\beta m+\gamma$ por mínimos quadrados ponderados (erro relativo) sobre todas as famílias e tamanhos. Na primeira linha, o ajuste das contagens.}
+\label{tab:ajuste}
+\footnotesize
+\input{../resultados/tex/tab_ajuste.tex}
+\end{table}
+
+O método ingênuo comporta-se como previsto: razão de dobramento \dobrAquatrognm{} e inclinação \inclAquatrognm{} em $G(n,2n)$, ou seja, $\Theta(m(n+m))$ com $m=\Theta(n)$ é quadrático. Em $n+m=2^{13}$ já leva \tAquatrognm~s, \speedAquatrognm{} vezes o tempo de A2.
+
+Já nos algoritmos lineares o tempo só acompanha a contagem até certo tamanho (Tabela~\ref{tab:dobramento}). Nas famílias esparsas, de $2^{10}$ a $2^{16}$ a razão de dobramento de A2 ficou em \antesDois, isto é, linear como previsto; de $2^{16}$ a $2^{21}$, em \depoisDois{}, com picos de \picomin{} a \picomax{} entre $2^{18}$ e $2^{19}$. A1 e A3 seguem o mesmo padrão (\antesUm{} e \antesTres{} antes; \depoisUm{} e \depoisTres{} depois). O tempo por operação contada de A2 sobe de \nsutmin~ns/u.t.\ em $2^{10}$ para \nsutmax~ns/u.t.\ em $2^{21}$ (Figura~\ref{fig:tempo}b), e por isso o ajuste linear da Tabela~\ref{tab:ajuste} erra em média \erroDois\% (máximo \erromaxDois\%). Uma lei de potência em $N\ge2^{14}$ daria expoente \expoenteAdois, mas a réplica mostra que isso não é uma ordem de crescimento. Na nuvem, o padrão é o mesmo até o pico (\nuvemantes{} antes de $2^{16}$; pico de \nuvempico), mas o último dobramento volta a \nuvemultimo, enquanto no PC continua em \ultimopc. A razão sobe enquanto o conjunto de trabalho sai do cache e volta a perto de 2 quando os acessos já vêm da memória principal, num patamar de custo mais alto; em $2^{21}$, o PC ainda não completou essa transição. Nas contagens, o ajuste recupera $\alpha=\contalfa$ e $\beta=\contbeta$, como devia; nos tempos, $\beta/\alpha$ fica entre \razaoUm{} e \razaoDois.
+
+A exceção é reveladora: em $K_n$ a razão fica em \knantes{} antes e \kndepois{} depois de $2^{16}$, exatamente o previsto. Nessa família, $n$ não passa de 2\,048 mesmo com $n+m=2^{21}$; os vetores $\disc$, $\low$ e $\mathit{pai}$ cabem no cache, e as listas de adjacência são percorridas em sequência. Nas outras famílias, $n$ chega a cerca de um milhão e os rótulos foram permutados, de modo que cada acesso a $\disc[w]$ cai num endereço imprevisível. Em CPython isso pesa mais, pois listas guardam ponteiros para objetos inteiros espalhados no heap.
+
+\textbf{Experimento de controle.} Para testar essa explicação, A2 foi executado no \emph{mesmo} grafo com duas numerações dos vértices: a aleatória usada até aqui e a ordem de descoberta da DFS, que torna os acessos quase sequenciais. A contagem é idêntica, pois a DFS é a mesma. No caminho, a numeração da DFS leva a razão de dobramento a \locdobrcamdfs{} e a inclinação a \locinclcamdfs{}, isto é, ao comportamento linear previsto, e o maior tamanho fica \locganhocam{} vezes mais rápido (\locTcamdfs~s contra \locTcamaleat~s) com a mesma contagem. Em $G(n,2n)$ a melhora é parcial (razão \locdobrgnmdfs{} contra \locdobrgnmaleat{}; \locganhognm{} vezes mais rápido). Mesmo assim, as arestas de retorno levam a ancestrais distantes, e os acessos $\disc[w]$ continuam espalhados. A divergência em relação à previsão assintótica vem, portanto, da hierarquia de memória, e não de algum termo superlinear esquecido na análise.
+
+
+\textbf{Comparação entre implementações.} Com mesma contagem, A1 (recursivo) foi o mais rápido: no maior tamanho, A2 levou \razAdoisAum{} vezes o tempo de A1, provavelmente por dispensar as operações explícitas de pilha de A2. Mas A1 só rodou numa \emph{thread} com pilha ampliada (255~MiB, o máximo que o CPython aceita no Windows) e limite de recursão elevado; com o limite padrão (1\,000), falhou com \texttt{RecursionError} já no caminho com $n=5\,000$. A3 levou \razAtresAdois{} vezes o tempo de A2, por fazer uma segunda passada sobre as listas; sua vantagem é a simplicidade de verificação.
+
+\textbf{Memória.} O pico medido com \texttt{tracemalloc} ($2^{10}$ a $2^{17}$) dobra a cada dobramento de $n$, como previsto ($\Theta(n)$), com 70--150 bytes por vértice; para A1 a métrica subestima o uso, pois não contabiliza a pilha de quadros do interpretador.
+
+
+\textbf{Rede viária real.} \input{../resultados/tex/rede_real.tex}
+
+\subsection{Cenário incremental e análise amortizada}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_incremental.pdf}
+\caption{(a) Tempo total de $q=m$ inserções: recálculo (A6) contra incremental (A5). (b) Trabalho acumulado de A5 contra a cota $n\log_2 n+i$.}
+\label{fig:incremental}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Incremental A5: tempo total, tempo médio por inserção, re-enraizamentos em relação a $n\log_2 n$, pontes contraídas e tempo total de A5 em unidades de uma execução estática de A2 sobre o grafo final.}
+\label{tab:incremental}
+\footnotesize
+\input{../resultados/tex/tab_incremental.tex}
+\end{table}
+
+A Figura~\ref{fig:incremental}a confirma a diferença de ordem: o recálculo cresce com inclinação log-log \inclAseisgnm{} em $G(n,2n)$, ou seja, $\Theta(q(n+m))$ com $q=m$ é quadrático. Já no menor tamanho ele é cerca de \speedAseismingnm{} vezes mais lento que A5, e em $n+m=2^{13}$ leva \tAseisgnm~s contra milissegundos (\speedAseisgnm{} vezes). Não há ponto de cruzamento na faixa medida: com resposta após cada inserção, A5 vence sempre. Já a última coluna da Tabela~\ref{tab:incremental} mostra quantos recálculos empatam com A5: manter as pontes ao longo de \emph{todas} as $q$ inserções custa entre \razfinalmin{} e \razfinalmax{} execuções estáticas de A2 sobre o grafo final. Se as pontes forem consultadas mais de duas vezes durante a construção do grafo, o incremental compensa.
+
+O comportamento amortizado aparece na Figura~\ref{fig:incremental}b e na Tabela~\ref{tab:incremental}. O \emph{trabalho contado} por inserção ficou praticamente constante, entre \trabqmin{} e \trabqmax{} passos em média, de $q\approx700$ a $q\approx7\cdot10^5$. O \emph{tempo} por inserção, porém, subiu de \porqmin{} para \porqmax~$\mu$s, e o tempo total de A5 cresceu com inclinação log-log \inclAcincognm{} em $G(n,2n)$. É o mesmo efeito de memória da seção anterior: a união-busca acessa vértices em posições aleatórias. Inserções isoladas chegaram a \picoinsercaognm{} passos em $G(n,2n)$ (média \mediainsercaognm), o padrão previsto pela análise amortizada: picos raros pagos por muitas inserções baratas. Cada ponte foi contraída no máximo uma vez, e o total de contrações ficou em no máximo \contrmaxfrac{} de $n-1$. Os re-enraizamentos ficaram em no máximo \reenrmax{} de $n\log_2 n$. O trabalho acumulado total terminou em \fracperfilgnm{} da cota $n\log_2 n+q$ em $G(n,2n)$ e \fracperfilarv{} na árvore$+n/8$. A cota vale e é folgada em instâncias aleatórias.
+
+
+\textbf{Ameaças à validade.} Os tempos absolutos dependem da máquina e do interpretador: o PC foi \pcvsnuvem{} vezes o tempo da nuvem em $2^{21}$. Mas a forma das curvas e o efeito de localidade se repetiram nas duas máquinas. Outro pseudocódigo mudaria as constantes de $f$, não sua forma nem a divergência entre tempo e contagem.
+
+% =====================================================================
+\section{Conclusão}\label{sec:conclusao}
+
+Do lado formal, este trabalho provou a corretude do algoritmo de Tarjan e derivou sua função de custo no modelo unitário, $f(n,m)=17n+28m+2c+2B+8\in\Theta(n+m)$, com constantes $(17,29)$. Do lado empírico, a contagem instrumentada coincidiu com $f$ em todas as instâncias, o que fecha a lacuna (a) da Introdução: as constantes estão agora explícitas e conferidas. O tempo, por sua vez, só acompanha a contagem até $2^{16}$; depois, a razão de dobramento sobe para \depoisDois, nas duas máquinas. O experimento de controle atribuiu essa divergência à hierarquia de memória: com acessos sequenciais, a razão de dobramento volta a \locdobrcamdfs{} no caminho. A análise previu a ordem do trabalho, mas não o tempo, porque supõe acesso de custo uniforme.
+
+Quanto à lacuna (b), o incremental de Westbrook e Tarjan manteve as pontes com trabalho médio constante por inserção (cerca de 3 passos). Seus re-enraizamentos ficaram bem abaixo da cota $n\log n$, e processar toda a sequência custou o equivalente a cerca de duas execuções estáticas, contra um recálculo quadrático. Na prática: para uma consulta, basta Tarjan (o recursivo é o mais rápido em Python, com o limite de recursão elevado); para consultas frequentes durante a construção, o incremental; o ingênuo deve ser evitado já com milhares de arestas.
+
+Como trabalhos futuros: repetir as medições em linguagem compilada, testar o incremental com sequências adversárias e implementar o caso totalmente dinâmico \cite{Holm2018}.
+
+\section*{Declaração de uso de ferramentas de IA}
+
+Foi utilizado o assistente Claude (Anthropic) como apoio na implementação dos algoritmos, dos geradores de instâncias e dos scripts de experimento, a partir do pseudocódigo e da função de custo definidos pelo grupo, e na redação inicial das Seções~\ref{sec:resultados} e~\ref{sec:conclusao}, posteriormente revisadas pelo grupo. O tema, a formulação do problema, a revisão bibliográfica (verificada na matriz de referências), a derivação de $f(n,m)$ e a execução dos experimentos no computador do grupo são de autoria do grupo. Todo o código foi executado, testado e conferido pelos integrantes.
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem[Cormen et al. 2012]{Cormen2012}
+Cormen, T. H., Leiserson, C. E., Rivest, R. L. and Stein, C. (2012). \emph{Algoritmos: teoria e prática}. Elsevier, Rio de Janeiro, 3rd edition.
+
+\bibitem[Dong et al. 2023]{Dong2023}
+Dong, X., Wang, L., Gu, Y. and Sun, Y. (2023). Provably fast and space-efficient parallel biconnectivity. In \emph{Proc.\ 28th ACM SIGPLAN Symposium on Principles and Practice of Parallel Programming (PPoPP)}, pages 52--65. ACM.
+
+\bibitem[Georgiadis et al. 2021]{Georgiadis2021}
+Georgiadis, L., Italiano, G. F. and Kosinas, E. (2021). Computing the 4-edge-connected components of a graph in linear time. In \emph{29th European Symposium on Algorithms (ESA 2021)}, LIPIcs 204, pages 47:1--47:17.
+
+\bibitem[Holm et al. 2001]{Holm2001}
+Holm, J., de Lichtenberg, K. and Thorup, M. (2001). Poly-logarithmic deterministic fully-dynamic algorithms for connectivity, minimum spanning tree, 2-edge, and biconnectivity. \emph{Journal of the ACM}, 48(4):723--760.
+
+\bibitem[Holm et al. 2018]{Holm2018}
+Holm, J., Rotenberg, E. and Thorup, M. (2018). Dynamic bridge-finding in $\tilde O(\log^2 n)$ amortized time. In \emph{Proc.\ 29th ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 35--52. SIAM.
+
+\bibitem[Holm and Rotenberg 2021]{Holm2021}
+Holm, J. and Rotenberg, E. (2021). Good $r$-divisions imply optimal amortized decremental biconnectivity. In \emph{38th Symposium on Theoretical Aspects of Computer Science (STACS 2021)}, LIPIcs 187, pages 42:1--42:18.
+
+\bibitem[Hopcroft and Tarjan 1973]{Hopcroft1973}
+Hopcroft, J. and Tarjan, R. (1973). Algorithm 447: efficient algorithms for graph manipulation. \emph{Communications of the ACM}, 16(6):372--378.
+
+\bibitem[Leskovec et al. 2009]{Leskovec2009}
+Leskovec, J., Lang, K. J., Dasgupta, A. and Mahoney, M. W. (2009). Community structure in large networks: natural cluster sizes and the absence of large well-defined clusters. \emph{Internet Mathematics}, 6(1):29--123.
+
+\bibitem[Schmidt 2013]{Schmidt2013}
+Schmidt, J. M. (2013). A simple test on 2-vertex- and 2-edge-connectivity. \emph{Information Processing Letters}, 113(7):241--244.
+
+\bibitem[Sedgewick and Wayne 2011]{Sedgewick2011}
+Sedgewick, R. and Wayne, K. (2011). \emph{Algorithms}. Addison-Wesley, Boston, 4th edition.
+
+\bibitem[Tarjan 1972]{Tarjan1972}
+Tarjan, R. E. (1972). Depth-first search and linear graph algorithms. \emph{SIAM Journal on Computing}, 1(2):146--160.
+
+\bibitem[Tarjan 1974]{Tarjan1974}
+Tarjan, R. E. (1974). A note on finding the bridges of a graph. \emph{Information Processing Letters}, 2(6):160--161.
+
+\bibitem[Tarjan 1985]{Tarjan1985}
+Tarjan, R. E. (1985). Amortized computational complexity. \emph{SIAM Journal on Algebraic and Discrete Methods}, 6(2):306--318.
+
+\bibitem[Westbrook and Tarjan 1992]{Westbrook1992}
+Westbrook, J. and Tarjan, R. E. (1992). Maintaining bridge-connected and biconnected components on-line. \emph{Algorithmica}, 7(1):433--464.
+
+\bibitem[Ziviani 2007]{Ziviani2007}
+Ziviani, N. (2007). \emph{Projeto de algoritmos com implementações em Java e C++}. Cengage Learning, São Paulo.
+
+\end{thebibliography}
+
+\end{document}
